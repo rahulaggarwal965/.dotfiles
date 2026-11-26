@@ -24,7 +24,7 @@ local filename = {
 
 local branch = {
     "b:gitsigns_head",
-    icon = "",
+    icon = "",
     color = { gui = "bold" },
     on_click = function() require("telescope.builtin").git_branches() end,
 }

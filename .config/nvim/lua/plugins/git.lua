@@ -75,4 +75,21 @@ return {
             },
         },
     },
+    {
+        "folke/snacks.nvim",
+        opts = {
+            gitbrowse = {}
+        },
+        keys = {
+            {
+                "<leader>gB",
+                function ()
+                    Snacks.gitbrowse.open({what="commit"})
+                end
+            }
+        }
+    },
+    {
+        "sindrets/diffview.nvim"
+    }
 }
