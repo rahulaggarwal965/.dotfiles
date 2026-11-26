@@ -1,76 +1,57 @@
-local M = {}
-M.on_attach = function(client)
+-- Server definitions come from nvim-lspconfig's lsp/*.lua, overrides live in after/lsp/*.lua
+local servers = { "clangd", "pyright", "lua_ls", "gopls", "rust_analyzer", "bashls", "texlab" }
+
+local function on_attach(client, bufnr)
     require("lsp_signature").on_attach({
         bind = true,
         hint_enable = true,
         fix_pos = false,
-        hint_prefix = " ",
+        hint_prefix = "󰌵 ",
         hint_scheme = "String",
         handler_opts = { border = "single" },
-    })
+    }, bufnr)
 
-    if client.config.flags then
-        client.config.flags.allow_incremental_sync = true
-        client.config.flags.debounce_text_changes = 100
-    end
+    local function map(mode, lhs, rhs, desc) vim.keymap.set(mode, lhs, rhs, { buffer = bufnr, desc = desc }) end
 
-    vim.bo.omnifunc = "v:lua.vim.lsp.omnifunc"
+    map("n", "gd", vim.lsp.buf.definition, "LSP: Go to definition")
+    map("n", "gD", vim.lsp.buf.declaration, "LSP: Go to declaration")
+    map("n", "gi", vim.lsp.buf.implementation, "LSP: Go to implementation")
+    map("n", "gt", vim.lsp.buf.type_definition, "LSP: Go to type definition")
+    map("n", "gr", vim.lsp.buf.references, "LSP: Go to references")
+    map("n", "K", vim.lsp.buf.hover, "LSP: Show definition")
+    map("n", "gR", vim.lsp.buf.rename, "LSP: Rename symbol")
+    map("n", "<leader>lR", vim.lsp.buf.rename, "LSP: Rename Symbol")
+    map({ "n", "x" }, "<leader>la", vim.lsp.buf.code_action, "LSP: Code Action")
 
-    vim.keymap.set("n", "gd", vim.lsp.buf.definition, { buffer = true, desc = "LSP: Go to definition" })
-    vim.keymap.set("n", "gD", vim.lsp.buf.declaration, { buffer = true, desc = "LSP: Go to declaration" })
-    vim.keymap.set("n", "gi", vim.lsp.buf.implementation, { buffer = true, desc = "LSP: Go to implementation" })
-    vim.keymap.set("n", "gt", vim.lsp.buf.type_definition, { buffer = true, desc = "LSP: Go to type definition" })
-    vim.keymap.set("n", "gr", vim.lsp.buf.references, { buffer = true, desc = "LSP: Go to references" })
-    vim.keymap.set("n", "K", vim.lsp.buf.hover, { buffer = true, desc = "LSP: Show definition" })
-    vim.keymap.set("n", "gR", vim.lsp.buf.rename, { buffer = true, desc = "LSP: Rename symbol" })
-    vim.keymap.set("n", "<leader>lR", vim.lsp.buf.rename, { buffer = true, desc = "LSP: Rename Symbol" })
-    vim.keymap.set({ "n", "x" }, "<leader>la", vim.lsp.buf.code_action, { buffer = true, desc = "LSP: Code Action" })
-
-    vim.keymap.set(
-        "n",
-        "[e",
-        function() vim.diagnostic.jump({ count = -1, severity = vim.diagnostic.severity.ERROR }) end,
-        { buffer = true, desc = "LSP: Previous Error" }
-    )
-
-    vim.keymap.set(
-        "n",
-        "]e",
-        function() vim.diagnostic.jump({ count = 1, severity = vim.diagnostic.severity.ERROR }) end,
-        { buffer = true, desc = "LSP: Next Error" }
-    )
-    vim.keymap.set("n", "<leader>lc", function() vim.diagnostic.hide(nil, 0) end, { buffer = true, desc = "LSP: Clear diagnostics" })
-    vim.keymap.set("n", "<leader>ll", vim.diagnostic.open_float, { buffer = true, desc = "LSP: Show line diagnostics" })
-    vim.keymap.set("n", "<leader>lQ", vim.diagnostic.setloclist, { buffer = true, desc = "LSP: Add diagnostics to quickfix list" })
-    vim.keymap.set("n", "<leader>lx", ":LspStop<CR>", { silent = true, desc = "LSP: Start LSP" })
-    vim.keymap.set("n", "<leader>lX", ":LspStart<CR>", { silent = true, desc = "LSP: Stop LSP" })
+    map("n", "[e", function() vim.diagnostic.jump({ count = -1, severity = vim.diagnostic.severity.ERROR }) end, "LSP: Previous Error")
+    map("n", "]e", function() vim.diagnostic.jump({ count = 1, severity = vim.diagnostic.severity.ERROR }) end, "LSP: Next Error")
+    map("n", "<leader>lc", function() vim.diagnostic.hide(nil, 0) end, "LSP: Clear diagnostics")
+    map("n", "<leader>ll", vim.diagnostic.open_float, "LSP: Show line diagnostics")
+    map("n", "<leader>lQ", vim.diagnostic.setloclist, "LSP: Add diagnostics to quickfix list")
 
     local telescope = require("telescope.builtin")
-    vim.keymap.set("n", "<leader>lr", telescope.lsp_references, { buffer = true, desc = "Search: references for symbol" })
-    vim.keymap.set("n", "<leader>ld", telescope.lsp_definitions, { buffer = true, desc = "Search: definitions for symbol" })
-    vim.keymap.set("n", "<leader>li", telescope.lsp_implementations, { buffer = true, desc = "Search: implementations for symbols" })
-    vim.keymap.set("n", "<leader>ls", telescope.lsp_document_symbols, { buffer = true, desc = "Search: file symbols" })
-    vim.keymap.set("n", "<leader>lS", telescope.lsp_dynamic_workspace_symbols, { buffer = true, desc = "Search: project symbols" })
-    vim.keymap.set(
-        "n",
-        "<leader>lg",
-        function() telescope.diagnostics({ bufnr = 0 }) end,
-        { buffer = true, desc = "Search: project diagnostics" }
-    )
-    vim.keymap.set("n", "<leader>lG", telescope.diagnostics, { buffer = true, desc = "Search: project diagnostics" })
-
-    if client.server_capabilities.document_formatting then
-        vim.keymap.set(
-            "n",
-            "<leader>lf",
-            function() vim.lsp.buf.format({ async = true }) end,
-            { buffer = true, desc = "LSP: Format document" }
-        )
-    end
+    map("n", "<leader>lr", telescope.lsp_references, "Search: references for symbol")
+    map("n", "<leader>ld", telescope.lsp_definitions, "Search: definitions for symbol")
+    map("n", "<leader>li", telescope.lsp_implementations, "Search: implementations for symbols")
+    map("n", "<leader>ls", telescope.lsp_document_symbols, "Search: file symbols")
+    map("n", "<leader>lS", telescope.lsp_dynamic_workspace_symbols, "Search: project symbols")
+    map("n", "<leader>lg", function() telescope.diagnostics({ bufnr = 0 }) end, "Search: buffer diagnostics")
+    map("n", "<leader>lG", telescope.diagnostics, "Search: project diagnostics")
 end
 
-M.capabilities = vim.lsp.protocol.make_client_capabilities()
-local completion_item = M.capabilities.textDocument.completion.completionItem
+vim.api.nvim_create_autocmd("LspAttach", {
+    group = vim.api.nvim_create_augroup("lsp_attach", { clear = true }),
+    callback = function(args)
+        local client = vim.lsp.get_client_by_id(args.data.client_id)
+        if client then on_attach(client, args.buf) end
+    end,
+})
+
+vim.keymap.set("n", "<leader>lx", "<cmd>lsp stop<CR>", { silent = true, desc = "LSP: Stop LSP" })
+vim.keymap.set("n", "<leader>lX", "<cmd>lsp enable<CR>", { silent = true, desc = "LSP: Start LSP" })
+
+local capabilities = vim.lsp.protocol.make_client_capabilities()
+local completion_item = capabilities.textDocument.completion.completionItem
 completion_item.snippetSupport = true
 completion_item.preselectSupport = true
 completion_item.insertReplaceSupport = false
@@ -86,15 +67,23 @@ completion_item.resolveSupport = {
     },
 }
 
+vim.lsp.config("*", {
+    capabilities = capabilities,
+    flags = { debounce_text_changes = 100 },
+})
+
+-- servers whose executable is missing are skipped (and logged to :LspLog) instead of erroring
+vim.lsp.enable(servers)
+
 vim.diagnostic.config({
     virtual_text = true,
     underline = true,
     signs = {
         text = {
-            [vim.diagnostic.severity.ERROR] = "",
-            [vim.diagnostic.severity.WARN] = "",
-            [vim.diagnostic.severity.INFO] = "",
-            [vim.diagnostic.severity.HINT] = "",
+            [vim.diagnostic.severity.ERROR] = "󰅙",
+            [vim.diagnostic.severity.WARN] = "",
+            [vim.diagnostic.severity.INFO] = "󰋼",
+            [vim.diagnostic.severity.HINT] = "󰌵",
         },
         numhl = {
             [vim.diagnostic.severity.ERROR] = "DiagnosticSignError",
@@ -107,39 +96,3 @@ vim.diagnostic.config({
     float = { border = "rounded", source = "if_many" },
     severity_sort = true,
 })
-
-M.configured_servers = {}
-
-local meta = {
-    __index = function(_, server_name)
-        -- We do not want to setup the server everytime we enter a new file
-        for _, configured_server_name in pairs(M.configured_servers) do
-            if server_name == configured_server_name then return { setup = function() end } end
-        end
-        table.insert(M.configured_servers, server_name)
-
-        return {
-            setup = function(config)
-                local cmd
-                if config.cmd == nil then
-                    cmd = require("lspconfig.configs." .. server_name).default_config.cmd
-                else
-                    cmd = config.cmd
-                end
-
-                if vim.fn.executable(cmd[1]) == 0 then return end
-
-                if config.on_attach == nil then config.on_attach = M.on_attach end
-                config.capabilities = M.capabilities
-
-                local lspconfig = require("lspconfig")
-                lspconfig[server_name].setup(config)
-                lspconfig[server_name].manager:try_add_wrapper(vim.api.nvim_get_current_buf()) --so we can use this in ftplugins
-            end,
-        }
-    end,
-}
-
-setmetatable(M, meta)
-
-return M

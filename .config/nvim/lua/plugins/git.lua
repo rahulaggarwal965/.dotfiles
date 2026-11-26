@@ -78,18 +78,17 @@ return {
     {
         "folke/snacks.nvim",
         opts = {
-            gitbrowse = {}
+            gitbrowse = {},
         },
         keys = {
             {
                 "<leader>gB",
-                function ()
-                    Snacks.gitbrowse.open({what="commit"})
-                end
-            }
-        }
+                function() Snacks.gitbrowse.open({ what = "commit" }) end,
+                desc = "Git: Open commit in browser",
+            },
+        },
     },
     {
-        "sindrets/diffview.nvim"
-    }
+        "sindrets/diffview.nvim",
+    },
 }

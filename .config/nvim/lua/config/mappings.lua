@@ -26,10 +26,10 @@ vim.keymap.set("c", "w!!", "execute 'silent! write !sudo tee % >/dev/null' <bar>
 
 -- terminal movement
 vim.keymap.set("t", "<Esc><Esc>", [[<C-\><C-n>]])
-vim.keymap.set("t", "C-h", [[<C-\><C-n><C-w>h]])
-vim.keymap.set("t", "C-j", [[<C-\><C-n><C-w>j]])
-vim.keymap.set("t", "C-k", [[<C-\><C-n><C-w>k]])
-vim.keymap.set("t", "C-l", [[<C-\><C-n><C-w>l]])
+vim.keymap.set("t", "<C-h>", [[<C-\><C-n><C-w>h]])
+vim.keymap.set("t", "<C-j>", [[<C-\><C-n><C-w>j]])
+vim.keymap.set("t", "<C-k>", [[<C-\><C-n><C-w>k]])
+vim.keymap.set("t", "<C-l>", [[<C-\><C-n><C-w>l]])
 
 vim.keymap.set("n", "<leader>;r", [[:%s//gc<Left><Left><Left>]])
 vim.keymap.set("x", "<leader>;r", [[:s/\%V/g<Left><Left>]])

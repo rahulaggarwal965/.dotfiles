@@ -1,16 +1,3 @@
-require("lsp").clangd.setup({
-    cmd = {
-        "clangd",
-        "--background-index",
-        "--header-insertion=iwyu",
-        "--completion-style=bundled",
-        "--malloc-trim",
-    },
-    on_attach = function(client)
-        require("lsp").on_attach(client)
-        vim.keymap.set("n", "gh", ":ClangdSwitchSourceHeader<CR>", { silent = true })
-    end,
-    filetypes = { "c", "cpp", "cuda", "objc", "objcpp" },
-})
+vim.keymap.set("n", "gh", "<cmd>LspClangdSwitchSourceHeader<CR>", { buffer = true, silent = true, desc = "LSP: Switch source/header" })
 
 vim.cmd("setlocal fo-=ro")

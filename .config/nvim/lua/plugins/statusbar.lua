@@ -24,7 +24,7 @@ local filename = {
 
 local branch = {
     "b:gitsigns_head",
-    icon = "",
+    icon = "",
     color = { gui = "bold" },
     on_click = function() require("telescope.builtin").git_branches() end,
 }
@@ -42,22 +42,20 @@ local lsp = {
         end
     end,
     color = { gui = "bold" },
-    on_click = function() require("lspconfig.ui.lspinfo")() end,
+    on_click = function() vim.cmd("checkhealth vim.lsp") end,
 }
 
+-- `python --version` is cached per virtualenv, the statusline is redrawn far too often to spawn a process each time
+local python_versions = {}
 local python_env = {
     function()
-        local version = ""
-        require("plenary.job")
-            :new({
-                command = "python",
-                args = { "--version" },
-                on_stdout = function(_, data)
-                    if data then version = vim.split(data, " ")[2] end
-                end,
-            })
-            :sync()
         local venv = vim.env.VIRTUAL_ENV
+        local key = venv or ""
+        if python_versions[key] == nil then
+            local ok, result = pcall(function() return vim.system({ "python", "--version" }, { text = true }):wait() end)
+            python_versions[key] = ok and result.code == 0 and vim.split(vim.trim(result.stdout), " ")[2] or ""
+        end
+        local version = python_versions[key]
         if venv then return string.format("%s (%s)", version, vim.fs.basename(venv)) end
         return version
     end,
